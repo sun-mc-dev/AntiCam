@@ -1,7 +1,6 @@
 package me.sunmc.fcam;
 
 import com.github.retrooper.packetevents.PacketEvents;
-import com.mojang.brigadier.CommandDispatcher;
 import me.sunmc.fcam.api.AntiCamAPI;
 import me.sunmc.fcam.api.AntiCamAPIProvider;
 import me.sunmc.fcam.cache.PlayerDataCache;
@@ -53,7 +52,6 @@ public final class AntiCam extends JavaPlugin {
     private ExecutorService detectionExecutor;
 
     private volatile boolean shuttingDown = false;
-    private volatile CommandDispatcher<Object> asyncCommandDispatcher;
 
     public static AntiCam getInstance() {
         return instance;
@@ -61,6 +59,7 @@ public final class AntiCam extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        instance = this;
         final long startTime = System.nanoTime();
 
         try {
@@ -109,6 +108,8 @@ public final class AntiCam extends JavaPlugin {
         final long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
 
         getComponentLogger().info(Component.text("AntiCam disabled in " + elapsedMs + "ms", NamedTextColor.GRAY));
+
+        instance = null; // Clean up instance reference
     }
 
     private void initializeConfiguration() {
@@ -341,17 +342,5 @@ public final class AntiCam extends JavaPlugin {
 
     public AntiCamAPI getApi() {
         return api;
-    }
-
-    // For Brigadier async-friendly command registration
-    public <S> CommandDispatcher<S> getAsyncCommandDispatcher() {
-        if (asyncCommandDispatcher == null) {
-            synchronized (this) {
-                if (asyncCommandDispatcher == null) {
-                    asyncCommandDispatcher = new CommandDispatcher<>();
-                }
-            }
-        }
-        return (CommandDispatcher<S>) asyncCommandDispatcher;
     }
 }

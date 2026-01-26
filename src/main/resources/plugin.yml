@@ -1,12 +1,13 @@
 name: AntiCam
-version: '1.0'
+version: '1.0.0'
 main: me.sunmc.fcam.AntiCam
 api-version: '1.21'
 authors: [ sunmc ]
 author: SunMC
 description: High-Performance Anti-FreeCam/ESP detection with public API
-website: https://github.com/sun-plugins/AntiCam
+website: https://github.com/sun-mc-dev/AntiCam
 load: STARTUP
+depend: packetevents
 softdepend: [ Grim ]
 
 commands:

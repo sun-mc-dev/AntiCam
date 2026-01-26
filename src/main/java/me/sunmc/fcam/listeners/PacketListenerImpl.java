@@ -5,7 +5,6 @@ import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.world.chunk.Column;
-import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import com.github.retrooper.packetevents.wrapper.play.client.*;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkData;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUnloadChunk;
@@ -74,7 +73,7 @@ public class PacketListenerImpl implements PacketListener {
     public void onPacketSend(@NotNull PacketSendEvent event) {
         if (event.isCancelled()) return;
 
-        final Player player = event.getPlayer();
+        final Player player = (Player) event.getPlayer();
         if (player == null) return;
 
         final UUID uuid = player.getUniqueId();
@@ -206,9 +205,8 @@ public class PacketListenerImpl implements PacketListener {
         final WrapperPlayServerUpdateLight packet = new WrapperPlayServerUpdateLight(event);
 
         executor.execute(() -> {
-            final com.github.retrooper.packetevents.protocol.world.chunk.ChunkPosition chunkPos = packet.getChunkPosition();
-            final int chunkX = chunkPos.getChunkX();
-            final int chunkZ = chunkPos.getChunkZ();
+            final int chunkX = packet.getX();
+            final int chunkZ = packet.getZ();
 
             // Light updates can indicate chunk exploration
             detectionManager.checkLightUpdate(player, data, chunkX, chunkZ);
