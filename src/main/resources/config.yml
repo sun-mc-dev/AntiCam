@@ -1,0 +1,159 @@
+# ═══════════════════════════════════════════════════════════════
+#  AntiCam - High Performance Anti-FreeCam/ESP Detection
+#  Author: SunMC
+#  Version: 1.0.0
+# ═══════════════════════════════════════════════════════════════
+
+# General Settings
+settings:
+  # Enable debug mode (verbose logging)
+  debug-mode: false
+
+  # Should we check players in creative mode?
+  check-creative-mode: false
+
+  # Use async processing for better performance (recommended: true)
+  async-processing: true
+
+  # Enable metrics collection and reporting
+  metrics-enabled: true
+
+  # Thread pool configuration
+  # 0 = auto-detect (recommended: uses half of available CPU cores)
+  thread-pool-size: 0
+
+  # Thread pool queue size
+  # 0 = unbounded (work-stealing pool)
+  # >0 = bounded queue with rejection policy
+  thread-pool-queue-size: 0
+
+  # Player data cache settings
+  # Time before inactive player data expires (minutes)
+  cache-expiration-minutes: 5
+
+  # Maximum number of players in cache
+  cache-max-size: 1000
+
+  # PacketEvents listener priority (LOW, NORMAL, HIGH)
+  packet-priority: NORMAL
+
+# ═══════════════════════════════════════════════════════════════
+# Detection Settings
+# Each detection has:
+#   - enabled: turn the check on/off
+#   - specific parameters for that check
+#   - vl: violation level added when triggered
+# ═══════════════════════════════════════════════════════════════
+
+detection:
+  # Chunk Loading Detection
+  # Detects when players load chunks far from their actual position
+  chunk-loading:
+    enabled: true
+    # Maximum distance (blocks) player can be from chunk being loaded
+    max-distance: 128
+    # VL for loading distant chunks
+    load-vl: 5
+    # VL for unloading distant chunks
+    unload-vl: 3
+
+  # Bulk Chunk Loading Detection
+  # Detects when players load many chunks very quickly
+  bulk-chunks:
+    enabled: true
+    # Maximum chunks loaded per second before flagging
+    threshold: 20
+    # VL for bulk loading
+    vl: 10
+
+  # Light Update Detection
+  # Detects suspicious light updates far from player position
+  light-updates:
+    enabled: true
+    # Number of suspicious light updates before flagging
+    threshold: 10
+    # VL per suspicious light update batch
+    vl: 2
+
+  # Entity Interaction Detection
+  # Detects when players interact with entities beyond normal reach
+  entity-interaction:
+    enabled: true
+    # Maximum reach distance for entity interaction (blocks)
+    max-reach: 6.0
+    # VL for interacting with distant entities
+    vl: 8
+
+  # Block Interaction Detection
+  # Detects when players break/place blocks beyond normal reach
+  block-interaction:
+    enabled: true
+    # Maximum reach distance for block interaction (blocks)
+    max-reach: 6.0
+    # VL for interacting with distant blocks
+    vl: 8
+
+  # Teleport Anomaly Detection
+  # Detects impossible movement speeds (rapid position changes)
+  teleport-anomaly:
+    enabled: true
+    # Maximum speed in blocks/second before flagging
+    max-speed: 100.0
+    # VL for teleport anomalies
+    vl: 15
+
+  # Camera Desync Detection
+  # Detects when camera rotates extensively without body movement
+  camera-desync:
+    enabled: true
+    # Number of rotation packets without movement before flagging
+    threshold: 20
+    # VL for camera desync
+    vl: 5
+
+# ═══════════════════════════════════════════════════════════════
+# Violation System
+# ═══════════════════════════════════════════════════════════════
+
+violations:
+  # Total VL threshold before taking action
+  threshold: 50
+
+  # Time in seconds before VL starts decaying
+  decay-time: 30
+
+  # Amount of VL removed per decay interval
+  decay-amount: 5
+
+# ═══════════════════════════════════════════════════════════════
+# Actions
+# What happens when a player exceeds the VL threshold
+# ═══════════════════════════════════════════════════════════════
+
+actions:
+  # Action type: kick, ban, warn, command
+  type: kick
+
+  # Message shown when kicked
+  kick-message: "You have been kicked for suspected FreeCam/ESP usage!"
+
+  # Message shown when banned
+  ban-message: "You have been banned for FreeCam/ESP usage!"
+
+  # Message shown when warned
+  warn-message: "§c[AntiCam] §eWarning: Suspicious behavior detected!"
+
+  # Custom command to execute (only used if type is 'command')
+  # Placeholders: %player%, %uuid%
+  custom-command: "ban %player% FreeCam/ESP Detection"
+
+# ═══════════════════════════════════════════════════════════════
+# Notifications
+# ═══════════════════════════════════════════════════════════════
+
+notifications:
+  # Notify staff with anticam.notify permission
+  notify-admins: true
+
+  # Log violations to console
+  notify-console: true
