@@ -1,0 +1,80 @@
+MIT License
+
+Copyright (c) 2026 SunMC
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+ADDITIONAL TERMS FOR ANTICAM PLUGIN:
+
+1. ATTRIBUTION REQUIREMENT:
+   - You must retain the original author attribution (SunMC) in the plugin.yml
+     and main class header comments.
+   - Modified versions must clearly indicate they are modified and by whom.
+
+2. COMMERCIAL USE:
+   - You may use this plugin commercially on your Minecraft server.
+   - You may NOT sell this plugin or modified versions of it without explicit
+     written permission from the original author.
+
+3. DERIVATIVE WORKS:
+   - You may create derivative works and modifications.
+   - Derivative works should be clearly marked as such and not presented as
+     the original software.
+   - We encourage you to contribute improvements back to the original project
+     via pull requests.
+
+4. DEPENDENCY ACKNOWLEDGMENT:
+   This software includes or depends on the following third-party libraries:
+   - Caffeine (Apache License 2.0) - Copyright Ben Manes
+   - PacketEvents (GPL-3.0) - Copyright retrooper
+   - Paper API (GPL-3.0 or MIT) - Copyright PaperMC
+   - GrimAC API (GPL-3.0) - Copyright GrimAC Team (optional dependency)
+
+5. NO WARRANTY:
+   This plugin is provided as an anti-cheat detection tool. No anticheat is
+   100% accurate. The authors are not responsible for:
+   - False positives or false negatives in detection
+   - Any bans, kicks, or punishments issued using this plugin
+   - Server performance issues
+   - Compatibility issues with other plugins
+   - Data loss or corruption
+
+6. BEST PRACTICES:
+   Users are strongly encouraged to:
+   - Always review violations manually before taking action
+   - Test thoroughly on a development server before production use
+   - Keep backups of your server data
+   - Monitor the plugin's performance and adjust settings accordingly
+   - Report bugs and issues to help improve the software
+
+7. TRADEMARK:
+   "AntiCam" is the name of this specific plugin. While you may modify and
+   redistribute the code under this license, please use a different name for
+   substantially modified versions to avoid confusion.
+
+For questions about licensing, please contact:
+- GitHub: https://github.com/sun-mc-dev/AntiCam
+- Issues: https://github.com/sun-mc-dev/AntiCam/issues
+
+---
+
+This license applies to AntiCam version V1.0.0 and all subsequent versions
+unless otherwise stated.
