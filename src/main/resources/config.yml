@@ -38,6 +38,23 @@ settings:
   packet-priority: NORMAL
 
 # ═══════════════════════════════════════════════════════════════
+# Integration Settings
+# ═══════════════════════════════════════════════════════════════
+
+integration:
+  # GrimAC Integration
+  grimac:
+    # Enable GrimAC integration
+    enabled: true
+
+    # Exempt players from AntiCam checks when flagged by GrimAC
+    # This prevents double-flagging and reduces false positives
+    exemption-enabled: true
+
+    # Duration (milliseconds) of exemption after GrimAC flag
+    exemption-duration-ms: 5000
+
+# ═══════════════════════════════════════════════════════════════
 # Detection Settings
 # Each detection has:
 #   - enabled: turn the check on/off

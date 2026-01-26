@@ -16,7 +16,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
-import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,11 +31,13 @@ public class DetectionManager implements Listener {
 
     private final AntiCam plugin;
     private final Map<UUID, PlayerData> playerDataMap;
+    private final Map<UUID, Long> grimExemptions;
     private final ViolationManager violationManager;
 
     public DetectionManager(@NotNull AntiCam plugin) {
         this.plugin = plugin;
         this.playerDataMap = new ConcurrentHashMap<>();
+        this.grimExemptions = new ConcurrentHashMap<>();
         this.violationManager = plugin.getViolationManager();
 
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
@@ -65,6 +66,7 @@ public class DetectionManager implements Listener {
     public void onPlayerQuit(@NotNull PlayerQuitEvent event) {
         UUID uuid = event.getPlayer().getUniqueId();
         playerDataMap.remove(uuid);
+        grimExemptions.remove(uuid);
         violationManager.clearViolations(uuid);
     }
 
@@ -73,11 +75,42 @@ public class DetectionManager implements Listener {
     }
 
     /**
+     * Add GrimAC exemption for a player
+     *
+     * @param uuid     Player UUID
+     * @param duration Duration in milliseconds
+     */
+    public void addGrimExemption(@NotNull UUID uuid, long duration) {
+        grimExemptions.put(uuid, System.currentTimeMillis() + duration);
+    }
+
+    /**
+     * Check if player is currently exempted due to GrimAC
+     *
+     * @param uuid Player UUID
+     * @return true if exempted
+     */
+    public boolean isGrimExempted(@NotNull UUID uuid) {
+        Long exemptUntil = grimExemptions.get(uuid);
+        if (exemptUntil == null) {
+            return false;
+        }
+
+        if (System.currentTimeMillis() > exemptUntil) {
+            grimExemptions.remove(uuid);
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * Check for chunk loading anomalies
      */
     public void checkChunkLoad(Player player, PlayerData data, int chunkX, int chunkZ) {
         if (!plugin.getConfigManager().isChunkDetectionEnabled()) return;
         if (shouldIgnoreGameMode(player)) return;
+        if (isGrimExempted(player.getUniqueId())) return;
 
         double playerX = data.getX();
         double playerZ = data.getZ();
@@ -113,6 +146,7 @@ public class DetectionManager implements Listener {
     public void checkChunkUnload(Player player, PlayerData data, int chunkX, int chunkZ) {
         if (!plugin.getConfigManager().isChunkDetectionEnabled()) return;
         if (shouldIgnoreGameMode(player)) return;
+        if (isGrimExempted(player.getUniqueId())) return;
 
         double playerX = data.getX();
         double playerZ = data.getZ();
@@ -145,10 +179,9 @@ public class DetectionManager implements Listener {
     public void checkBulkChunkLoad(Player player, PlayerData data) {
         if (!plugin.getConfigManager().isBulkChunkDetectionEnabled()) return;
         if (shouldIgnoreGameMode(player)) return;
+        if (isGrimExempted(player.getUniqueId())) return;
 
-        long currentTime = System.currentTimeMillis();
         int chunksPerSecond = data.getChunksLoadedLastSecond();
-
         int threshold = plugin.getConfigManager().getBulkChunkThreshold();
 
         if (chunksPerSecond > threshold) {
@@ -165,6 +198,7 @@ public class DetectionManager implements Listener {
     public void checkLightUpdate(Player player, PlayerData data, int chunkX, int chunkZ) {
         if (!plugin.getConfigManager().isLightDetectionEnabled()) return;
         if (shouldIgnoreGameMode(player)) return;
+        if (isGrimExempted(player.getUniqueId())) return;
 
         double playerX = data.getX();
         double playerZ = data.getZ();
@@ -198,6 +232,7 @@ public class DetectionManager implements Listener {
     public void checkEntityInteraction(Player player, PlayerData data, int entityId) {
         if (!plugin.getConfigManager().isEntityInteractionDetectionEnabled()) return;
         if (shouldIgnoreGameMode(player)) return;
+        if (isGrimExempted(player.getUniqueId())) return;
 
         // Get entity from server (must be on main thread)
         Bukkit.getScheduler().runTask(plugin, () -> {
@@ -218,7 +253,7 @@ public class DetectionManager implements Listener {
             double maxReach = plugin.getConfigManager().getMaxEntityReach();
 
             if (distance > maxReach) {
-                // Offload flagging + punishment logic to async thread pool
+                // Offload flagging to async thread pool
                 plugin.getDetectionExecutor().execute(() -> {
                     flagViolation(player, "EntityInteraction",
                             String.format("Interacting with entity %.2f blocks away", distance),
@@ -228,12 +263,14 @@ public class DetectionManager implements Listener {
             }
         });
     }
+
     /**
      * Check for block interaction anomalies
      */
     public void checkBlockInteraction(Player player, PlayerData data, Vector3i blockPos) {
         if (!plugin.getConfigManager().isBlockInteractionDetectionEnabled()) return;
         if (shouldIgnoreGameMode(player)) return;
+        if (isGrimExempted(player.getUniqueId())) return;
 
         double distance = Math.sqrt(
                 Math.pow(blockPos.getX() - data.getX(), 2) +
@@ -257,6 +294,7 @@ public class DetectionManager implements Listener {
     public void checkTeleportAnomaly(Player player, PlayerData data) {
         if (!plugin.getConfigManager().isTeleportDetectionEnabled()) return;
         if (shouldIgnoreGameMode(player)) return;
+        if (isGrimExempted(player.getUniqueId())) return;
 
         double distance = data.getDistanceFromLastPosition();
         long timeDiff = System.currentTimeMillis() - data.getLastPositionUpdate();
@@ -283,6 +321,7 @@ public class DetectionManager implements Listener {
     public void checkCameraDesync(Player player, PlayerData data) {
         if (!plugin.getConfigManager().isCameraDesyncDetectionEnabled()) return;
         if (shouldIgnoreGameMode(player)) return;
+        if (isGrimExempted(player.getUniqueId())) return;
 
         if (data.hasRotationWithoutMovement()) {
             data.incrementCameraDesyncCount();
@@ -346,8 +385,13 @@ public class DetectionManager implements Listener {
                 player.kick(kickMessage);
             }
             case "ban" -> {
-                Component banReason = Component.text("FreeCam/ESP Detection", NamedTextColor.RED);
-                player.ban(String.valueOf(banReason), (Duration) null, null);
+                // Use modern Paper API for banning
+                player.ban(
+                        plugin.getConfigManager().getBanMessage(),
+                        (Duration) null,
+                        null,
+                        true
+                );
                 player.kick(Component.text(plugin.getConfigManager().getBanMessage(), NamedTextColor.RED));
             }
             case "command" -> {
@@ -387,13 +431,21 @@ public class DetectionManager implements Listener {
     private void startCleanupTask() {
         plugin.getServer().getScheduler().runTaskTimerAsynchronously(plugin, () -> {
             long currentTime = System.currentTimeMillis();
+
+            // Clean up old player data
             playerDataMap.values().removeIf(data ->
                     currentTime - data.getLastPacketTime() > TimeUnit.MINUTES.toMillis(5)
+            );
+
+            // Clean up expired GrimAC exemptions
+            grimExemptions.entrySet().removeIf(entry ->
+                    currentTime > entry.getValue()
             );
         }, 6000L, 6000L); // Every 5 minutes
     }
 
     public void shutdown() {
         playerDataMap.clear();
+        grimExemptions.clear();
     }
 }

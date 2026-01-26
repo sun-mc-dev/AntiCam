@@ -11,8 +11,13 @@ import org.jetbrains.annotations.NotNull;
  * <p>
  * This event is cancellable - cancelling it will prevent
  * the violation from being added.
+ * <p>
+ * This event is fired asynchronously.
+ *
+ * @author SunMC
+ * @version 1.0.0
  */
-class ViolationEvent extends AntiCamEvent implements Cancellable {
+public class ViolationEvent extends AntiCamEvent implements Cancellable {
 
     private static final HandlerList HANDLERS = new HandlerList();
 
@@ -38,25 +43,50 @@ class ViolationEvent extends AntiCamEvent implements Cancellable {
         return HANDLERS;
     }
 
+    /**
+     * Get the player who triggered the violation
+     *
+     * @return Player
+     */
     @NotNull
     public Player getPlayer() {
         return player;
     }
 
+    /**
+     * Get the type of check that was triggered
+     *
+     * @return Check type
+     */
     @NotNull
     public CheckType getCheckType() {
         return checkType;
     }
 
+    /**
+     * Get detailed information about the violation
+     *
+     * @return Details string
+     */
     @NotNull
     public String getDetails() {
         return details;
     }
 
+    /**
+     * Get the violation level being added
+     *
+     * @return Violation level for this specific trigger
+     */
     public int getViolationLevel() {
         return violationLevel;
     }
 
+    /**
+     * Get the total violation level after this violation
+     *
+     * @return Total violations
+     */
     public int getTotalViolations() {
         return totalViolations;
     }

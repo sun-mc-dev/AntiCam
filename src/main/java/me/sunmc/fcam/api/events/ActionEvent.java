@@ -10,6 +10,11 @@ import org.jetbrains.annotations.NotNull;
  * <p>
  * This event is cancellable - cancelling it will prevent
  * the action from being executed.
+ * <p>
+ * This event is fired synchronously on the main thread.
+ *
+ * @author SunMC
+ * @version 1.0.0
  */
 class ActionEvent extends AntiCamEvent implements Cancellable {
 
@@ -32,16 +37,31 @@ class ActionEvent extends AntiCamEvent implements Cancellable {
         return HANDLERS;
     }
 
+    /**
+     * Get the player the action is being executed on
+     *
+     * @return Player
+     */
     @NotNull
     public Player getPlayer() {
         return player;
     }
 
+    /**
+     * Get the type of action being executed
+     *
+     * @return Action type
+     */
     @NotNull
     public ActionType getActionType() {
         return actionType;
     }
 
+    /**
+     * Get the total violation level that triggered this action
+     *
+     * @return Total violations
+     */
     public int getTotalViolations() {
         return totalViolations;
     }
@@ -62,10 +82,28 @@ class ActionEvent extends AntiCamEvent implements Cancellable {
         return HANDLERS;
     }
 
+    /**
+     * Enum representing the type of action being taken
+     */
     public enum ActionType {
+        /**
+         * Player is being kicked
+         */
         KICK,
+
+        /**
+         * Player is being banned
+         */
         BAN,
+
+        /**
+         * Player is being warned
+         */
         WARN,
+
+        /**
+         * Custom command is being executed
+         */
         COMMAND
     }
 }

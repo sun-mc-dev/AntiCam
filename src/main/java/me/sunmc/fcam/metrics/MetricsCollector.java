@@ -36,10 +36,8 @@ public final class MetricsCollector {
 
     private final MemoryMXBean memoryMXBean;
     private final ThreadMXBean threadMXBean;
-
-    private BukkitTask reportTask;
-
     private final long startTime;
+    private BukkitTask reportTask;
 
     public MetricsCollector(@NotNull AntiCam plugin) {
         this.plugin = plugin;

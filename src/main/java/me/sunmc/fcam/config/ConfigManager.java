@@ -62,6 +62,11 @@ public class ConfigManager {
         // PacketEvents settings
         config.addDefault("settings.packet-priority", "NORMAL"); // LOW, NORMAL, HIGH
 
+        // GrimAC Integration settings
+        config.addDefault("integration.grimac.enabled", true);
+        config.addDefault("integration.grimac.exemption-enabled", true);
+        config.addDefault("integration.grimac.exemption-duration-ms", 5000);
+
         // Detection settings
         config.addDefault("detection.chunk-loading.enabled", true);
         config.addDefault("detection.chunk-loading.max-distance", 128);
@@ -128,6 +133,19 @@ public class ConfigManager {
 
     public boolean isAsyncProcessing() {
         return config.getBoolean("settings.async-processing", true);
+    }
+
+    // GrimAC Integration settings
+    public boolean isGrimACIntegrationEnabled() {
+        return config.getBoolean("integration.grimac.enabled", true);
+    }
+
+    public boolean isGrimACExemptionEnabled() {
+        return config.getBoolean("integration.grimac.exemption-enabled", true);
+    }
+
+    public long getGrimACExemptionDuration() {
+        return config.getLong("integration.grimac.exemption-duration-ms", 5000L);
     }
 
     // Chunk detection
