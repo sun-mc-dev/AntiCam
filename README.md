@@ -328,6 +328,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## 📌 Roadmap (Being Delusional here lol)
 
+- [ ] Add Discord Integration for alerts
 - [ ] Machine learning-based detection patterns
 - [ ] Web dashboard for statistics
 - [ ] Database storage for violation history
